@@ -174,6 +174,7 @@ public final class Config {
         private String separator = "";
         private Levels levels = new Levels();
         private Set<Profile> profiles;
+        private Dialect regex = Dialect.PORTABLE;
         private OnError onError = OnError.THROW;
 
         private Builder() {}
@@ -245,6 +246,12 @@ public final class Config {
             return this;
         }
 
+        /** The dialect of field regexes and patterns; default PORTABLE. */
+        public Builder regex(Dialect regex) {
+            this.regex = regex;
+            return this;
+        }
+
         /** What errors do; default THROW. */
         public Builder onError(OnError onError) {
             this.onError = onError;
@@ -277,7 +284,7 @@ public final class Config {
 
         Loader(Builder o) {
             this.o = o;
-            this.profiles = ProfileSet.select(o.profiles);
+            this.profiles = ProfileSet.select(o.profiles, o.regex);
             this.prefix = o.prefix.isEmpty() ? "LOG_" : o.prefix.toUpperCase(Locale.ROOT);
             this.compact = trimUnderscores(prefix);
         }

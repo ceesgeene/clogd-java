@@ -113,6 +113,9 @@ class ConformanceTest {
         if (context != null) {
             b.context(context);
         }
+        if ("native".equals(vector.get("regex"))) {
+            b.regex(Dialect.NATIVE);
+        }
         try {
             Config config = b.build();
             return new Loaded(config, config.diagnostics());

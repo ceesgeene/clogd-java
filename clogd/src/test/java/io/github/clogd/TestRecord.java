@@ -22,6 +22,11 @@ class TestRecord implements LogRecord {
         return new TestRecord(channel, level.severity());
     }
 
+    TestRecord field(String name, Object value) {
+        fields.put(name, value);
+        return this;
+    }
+
     @Override
     public String channel() {
         return channel;

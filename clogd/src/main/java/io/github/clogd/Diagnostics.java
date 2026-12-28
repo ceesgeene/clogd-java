@@ -17,4 +17,14 @@ final class Diagnostics {
             items.add(new Diagnostic(code, variable, text, message));
         }
     }
+
+    /** A finding for Config.lint() only, such as W_NONPORTABLE_REGEX. */
+    void addLint(DiagnosticCode code, String variable, String text, String message) {
+        for (Diagnostic d : lint) {
+            if (d.code() == code && d.variable().equals(variable) && d.text().equals(text)) {
+                return;
+            }
+        }
+        lint.add(new Diagnostic(code, variable, text, message));
+    }
 }
