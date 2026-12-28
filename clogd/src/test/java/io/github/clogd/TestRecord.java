@@ -27,6 +27,16 @@ class TestRecord implements LogRecord {
         return this;
     }
 
+    TestRecord template(String template) {
+        this.template = template;
+        return this;
+    }
+
+    TestRecord message(String message) {
+        this.message = message;
+        return this;
+    }
+
     @Override
     public String channel() {
         return channel;
