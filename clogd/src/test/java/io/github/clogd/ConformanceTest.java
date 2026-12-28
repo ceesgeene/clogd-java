@@ -59,7 +59,7 @@ class ConformanceTest {
 
     /** A record from a vector case. Fields named "message" or "template" are ordinary fields. */
     record VectorRecord(String channel, int level, String message, Optional<String> template,
-            Map<String, Object> fields) implements LogRecord {
+            Map<String, Object> fields, SpanList spans) implements LogRecord, HasSpans {
         @Override
         public Object field(String path) {
             return LogRecord.dig(fields, path);
@@ -135,8 +135,14 @@ class ConformanceTest {
         for (int i = 0; i < cases.size(); i++) {
             Map<String, Object> c = (Map<String, Object>) cases.get(i);
             int severity = levels.severity((String) c.get("level")).orElseThrow();
+            List<Span> spans = new ArrayList<>();
+            List<Object> spanList = get(c, "spans", List.of());
+            for (Object s : spanList) {
+                Map<String, Object> span = (Map<String, Object>) s;
+                spans.add(new Span((String) span.get("name"), get(span, "fields", Map.of())));
+            }
             VectorRecord record = new VectorRecord((String) c.get("channel"), severity, get(c, "message", ""),
-                    Optional.ofNullable((String) c.get("template")), get(c, "fields", Map.of()));
+                    Optional.ofNullable((String) c.get("template")), get(c, "fields", Map.of()), new SpanList(spans));
             Filter f = config.filter(get(vector, "sink", "")).orElse(null);
             boolean allowed = f != null && !f.isOff() && f.allows(record);
             if (allowed != (Boolean) c.get("expect")) {

@@ -5,7 +5,7 @@
 
 | Module | Artifact | What |
 | --- | --- | --- |
-| [`clogd`](clogd) | `io.github.clogd:clogd` | The configuration: reads the variables, compiles a filter per sink. Implements the Core, Fields and Patterns profiles. JDK only. |
+| [`clogd`](clogd) | `io.github.clogd:clogd` | The configuration: reads the variables, compiles a filter per sink. Implements the Core, Fields, Patterns and Spans profiles. JDK only. |
 
 ```java
 Config config = Config.builder()

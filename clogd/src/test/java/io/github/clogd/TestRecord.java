@@ -63,6 +63,21 @@ class TestRecord implements LogRecord {
         return LogRecord.dig(fields, path);
     }
 
+    /** A record with spans. */
+    static final class WithSpans extends TestRecord implements HasSpans {
+        private final SpanList spans;
+
+        WithSpans(String channel, Level level, Span... spans) {
+            super(channel, level.severity());
+            this.spans = SpanList.of(spans);
+        }
+
+        @Override
+        public Spans spans() {
+            return spans;
+        }
+    }
+
     static Config load(Map<String, String> env) {
         return Config.builder().env(env).build();
     }
