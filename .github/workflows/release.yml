@@ -1,0 +1,81 @@
+name: Release
+
+# A version tag publishes io.github.clogd:clogd (and its parent POM) to Maven Central, after the full
+# CI run passes. The token and the signing key come from the release environment's secrets. A version
+# that is already on Maven Central is skipped with a warning, so a failed release can be re-run, also
+# by hand on the tag (Run workflow, Use workflow from).
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  maven:
+    name: Maven Central
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - name: Check the tag and whether the version is published
+        id: check
+        shell: sh
+        run: |
+          set -eu
+          case $GITHUB_REF in
+            refs/tags/v*) ;;
+            *) echo "Run this workflow on a version tag, not on $GITHUB_REF." >&2; exit 1 ;;
+          esac
+          version=${GITHUB_REF_NAME#v}
+          status=$(curl -sS -o /dev/null -w '%{http_code}' \
+            "https://repo1.maven.org/maven2/io/github/clogd/clogd/$version/clogd-$version.pom")
+          case $status in
+            200)
+              echo "::warning title=Maven Central::clogd $version is already on Maven Central; this run does not publish it."
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              ;;
+            404) echo "publish=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "Maven Central answered $status; cannot tell whether clogd $version is published." >&2; exit 1 ;;
+          esac
+      - if: steps.check.outputs.publish == 'true'
+        uses: actions/checkout@v7
+      - if: steps.check.outputs.publish == 'true'
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          server-id: central
+          server-username: CENTRAL_USERNAME
+          server-password: CENTRAL_TOKEN
+      - if: steps.check.outputs.publish == 'true'
+        name: Check the version against the tag
+        shell: sh
+        run: |
+          set -eu
+          manifest=$(mvn -B -q help:evaluate -Dexpression=project.version -DforceStdout)
+          if [ "$manifest" != "${GITHUB_REF_NAME#v}" ]; then
+            echo "pom.xml is $manifest, but the tag is $GITHUB_REF_NAME." >&2
+            exit 1
+          fi
+      - if: steps.check.outputs.publish == 'true'
+        run: mvn -B -ntp -P release deploy
+        env:
+          CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
+          CENTRAL_TOKEN: ${{ secrets.CENTRAL_TOKEN }}
+          MAVEN_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
