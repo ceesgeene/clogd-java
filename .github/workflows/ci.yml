@@ -16,26 +16,17 @@ jobs:
       fail-fast: false
       matrix:
         java: ["17", "21", "25"]
-    defaults:
-      run:
-        working-directory: clogd-java
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: clogd-java
-      # The conformance vectors come from the spec repository of the same owner, until the clogd-spec artifact
-      # is published.
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/clogd-spec
-          path: clogd-spec
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
           cache: maven
-      - run: mvn -B -ntp -f ../clogd-spec/packages/java/pom.xml install -DskipTests
       - run: mvn -B -ntp verify
+      # The release profile as the Release workflow runs it, without signing or uploading.
+      - if: matrix.java == '21'
+        run: mvn -B -ntp -P release -Dgpg.skip verify
 
   text:
     name: Text

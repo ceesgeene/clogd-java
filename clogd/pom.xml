@@ -7,7 +7,7 @@
     <parent>
         <groupId>io.github.clogd</groupId>
         <artifactId>clogd-parent</artifactId>
-        <version>0.1.0-SNAPSHOT</version>
+        <version>0.1.0</version>
     </parent>
 
     <artifactId>clogd</artifactId>
@@ -22,7 +22,7 @@
             <artifactId>junit-jupiter</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- The conformance vectors. Not published yet: install it from a checkout of the spec, see the README. -->
+        <!-- The conformance vectors, from Maven Central. -->
         <dependency>
             <groupId>io.github.clogd</groupId>
             <artifactId>clogd-spec</artifactId>

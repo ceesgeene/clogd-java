@@ -3,6 +3,17 @@
 [CLOGD (Compact Log Directives)](https://github.com/clogd/clogd-spec) for Java: decide through
 `LOG_*` environment variables which records reach which sink.
 
+Implements [CLOGD 0.2](https://clogd.github.io/spec/0.2/) with every profile
+(`clogd 0.2 core+fields+patterns+spans`).
+
+```xml
+<dependency>
+    <groupId>io.github.clogd</groupId>
+    <artifactId>clogd</artifactId>
+    <version>0.1.0</version>
+</dependency>
+```
+
 | Module | Artifact | What |
 | --- | --- | --- |
 | [`clogd`](clogd) | `io.github.clogd:clogd` | The configuration: reads the variables, compiles a filter per sink. Implements the Core, Fields, Patterns and Spans profiles. JDK only. |
@@ -32,14 +43,12 @@ so a pattern such as `(a+)+$` can be slow; patterns come from whoever sets the e
 ## Development
 
 ```sh
-git clone https://github.com/clogd/clogd-spec ../clogd-spec
-mvn -f ../clogd-spec/packages/java/pom.xml install -DskipTests
 mvn verify
 ```
 
-The conformance tests take the vectors from the `io.github.clogd:clogd-spec` artifact. Until it is
-published, install it from a checkout of the spec, as above and in CI. To run the tests against
-another directory of vector files, set `CLOGD_VECTORS` to it. The regex tests compare the
+The conformance tests take the vectors from the `io.github.clogd:clogd-spec` artifact on Maven
+Central. To run them against a local checkout of the spec instead, set `CLOGD_VECTORS` to its
+`conformance/vectors` directory. The regex tests compare the
 translation with RE2 through `re2-matches.json`, which the `google-re2` Python package produced.
 
 ## License
